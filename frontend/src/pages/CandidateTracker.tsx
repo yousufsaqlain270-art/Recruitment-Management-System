@@ -5,11 +5,11 @@ import MainLayout from "../components/layout/MainLayout";
 
 import AddCandidateModal from "../components/modals/AddCandidateModal";
 import ScreenCandidateModal from "../components/modals/ScreenCandidateModal";
-
+import ViewNotesModal from "../components/modals/ViewNotesModal";
+import ResumeViewerModal from "../components/modals/ResumeViewerModal";
 
 import candidatesData from "../data/candidates";
 import type { Candidate } from "../data/candidates";
-import ViewNotesModal from "../components/modals/ViewNotesModal";
 
 function CandidateTracker() {
 
@@ -23,68 +23,80 @@ function CandidateTracker() {
 
   const [screenCandidate, setScreenCandidate] =
     useState<Candidate | null>(null);
+
   const [showNotesModal, setShowNotesModal] =
-  useState(false);
+    useState(false);
 
   const [selectedRemarks, setSelectedRemarks] =
-  useState("");
+    useState("");
 
   const [selectedCandidateName, setSelectedCandidateName] =
-  useState("");
+    useState("");
+
+  const [showResumeModal, setShowResumeModal] =
+    useState(false);
+
+  const [selectedResumeCandidate, setSelectedResumeCandidate] =
+    useState<Candidate | null>(null);
 
   const [activeTab, setActiveTab] =
     useState("Unscreened Candidates");
+
   const [search, setSearch] =
-  useState("");
+    useState("");
+
   const filteredCandidates = useMemo(() => {
 
-  return candidates.filter((candidate) => {
+    return candidates.filter((candidate) => {
 
-    const matchesTab =
-      candidate.stage === activeTab;
+      const matchesTab =
+        candidate.stage === activeTab;
 
-    const matchesSearch =
+      const matchesSearch =
 
-      candidate.name
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
+        candidate.name
+          .toLowerCase()
+          .includes(search.toLowerCase()) ||
 
-      candidate.company
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
+        candidate.company
+          .toLowerCase()
+          .includes(search.toLowerCase()) ||
 
-      candidate.designation
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
+        candidate.designation
+          .toLowerCase()
+          .includes(search.toLowerCase()) ||
 
-      candidate.phone
-        .includes(search) ||
+        candidate.phone.includes(search) ||
 
-      candidate.email
-        .toLowerCase()
-        .includes(search.toLowerCase()) ||
+        candidate.email
+          .toLowerCase()
+          .includes(search.toLowerCase()) ||
 
-      candidate.location
-        .toLowerCase()
-        .includes(search.toLowerCase());
+        candidate.location
+          .toLowerCase()
+          .includes(search.toLowerCase());
 
-    return matchesTab && matchesSearch;
+      return matchesTab && matchesSearch;
 
-  });
+    });
 
-}, [candidates, activeTab, search]);
+  }, [candidates, activeTab, search]);
 
-
- const addCandidate = (
-  candidate: Omit<Candidate, "id">
-) => {
+  const addCandidate = (
+    candidate: Omit<Candidate, "id">
+  ) => {
 
     const newCandidate: Candidate = {
-  ...candidate,
-  id: Date.now(),
-  stage: "Unscreened Candidates",
-  pipelineStage: "",
-};
+
+      ...candidate,
+
+      id: Date.now(),
+
+      stage: "Unscreened Candidates",
+
+      pipelineStage: "",
+
+    };
 
     setCandidates([
       newCandidate,
@@ -92,27 +104,22 @@ function CandidateTracker() {
     ]);
 
   };
-    const shortlistCandidate = (
+
+  const shortlistCandidate = (
     updatedCandidate: Candidate
   ) => {
 
     setCandidates((prev) =>
       prev.map((candidate) =>
-
         candidate.id === updatedCandidate.id
-
           ? updatedCandidate
-
           : candidate
-
       )
     );
 
     setScreenCandidate(null);
 
   };
-
-
 
   const rejectCandidate = (
     updatedCandidate: Candidate
@@ -120,123 +127,133 @@ function CandidateTracker() {
 
     setCandidates((prev) =>
       prev.map((candidate) =>
-
         candidate.id === updatedCandidate.id
-
           ? updatedCandidate
-
           : candidate
-
       )
     );
 
     setScreenCandidate(null);
 
   };
+
     const deleteCandidate = (id: number) => {
 
-  if (window.confirm("Delete Candidate?")) {
+    if (window.confirm("Delete Candidate?")) {
 
-    setCandidates(
-      candidates.filter(
-        (candidate) => candidate.id !== id
+      setCandidates(
+        candidates.filter(
+          (candidate) => candidate.id !== id
+        )
+      );
+
+    }
+
+  };
+
+  const openNotes = (candidate: Candidate) => {
+
+    setSelectedCandidateName(candidate.name);
+
+    setSelectedRemarks(candidate.remarks);
+
+    setShowNotesModal(true);
+
+  };
+
+  const restoreCandidate = (candidate: Candidate) => {
+
+    if (
+      window.confirm(
+        `Move ${candidate.name} back to Unscreened Candidates?`
       )
-    );
+    ) {
 
-  }
+      setCandidates((prev) =>
+        prev.map((item) =>
 
-};
+          item.id === candidate.id
+            ? {
+                ...item,
+                stage: "Unscreened Candidates",
+                pipelineStage: "",
+                currentCTC: "",
+                expectedCTC: "",
+                noticePeriod: "",
+                reasonForChange: "",
+                remarks: "",
+              }
+            : item
 
-const openNotes = (candidate: Candidate) => {
+        )
+      );
 
-  setSelectedCandidateName(candidate.name);
+    }
 
-  setSelectedRemarks(candidate.remarks);
+  };
 
-  setShowNotesModal(true);
+  const openResume = (candidate: Candidate) => {
 
-};
+    setSelectedResumeCandidate(candidate);
 
-const restoreCandidate = (candidate: Candidate) => {
+    setShowResumeModal(true);
 
-  if (
-    window.confirm(
-      `Move ${candidate.name} back to Unscreened Candidates?`
-    )
-  ) {
+  };
 
-    setCandidates((prev) =>
-      prev.map((item) =>
-
-        item.id === candidate.id
-          ? {
-              ...item,
-              stage: "Unscreened Candidates",
-              pipelineStage: "",
-              currentCTC: "",
-              expectedCTC: "",
-              noticePeriod: "",
-              reasonForChange: "",
-              remarks: "",
-            }
-          : item
-
-      )
-    );
-
-  }
-
-};
-    return (
+  return (
 
     <MainLayout>
 
       <div className="p-6">
 
-       <div className="flex justify-between items-center mb-6">
+        {/* Header */}
 
-  <div>
+        <div className="flex justify-between items-center mb-6">
 
-    <h1 className="text-3xl font-bold">
-      Candidate Tracker
-    </h1>
+          <div>
 
-    <p className="text-gray-500 mt-1">
-      Role ID : {roleId}
-    </p>
+            <h1 className="text-3xl font-bold">
+              Candidate Tracker
+            </h1>
 
-  </div>
+            <p className="text-gray-500 mt-1">
+              Role ID : {roleId}
+            </p>
 
-  <div className="flex flex-wrap gap-4">
+          </div>
 
-    <button
-      onClick={() => setShowAddModal(true)}
-      className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl shadow-md"
-    >
-      👤 Add Candidate
-    </button>
+          <div className="flex flex-wrap gap-4">
 
-    <button
-      className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl shadow-md"
-    >
-      📥 Import Excel
-    </button>
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl shadow-md"
+            >
+              👤 Add Candidate
+            </button>
 
-    <button
-      className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl shadow-md"
-    >
-      🤖 AI CV Parsing
-    </button>
+            <button
+              className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl shadow-md"
+            >
+              📥 Import Excel
+            </button>
 
-    <button
-      className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl shadow-md"
-    >
-      📤 Export Data
-    </button>
+            <button
+              className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl shadow-md"
+            >
+              🤖 AI CV Parsing
+            </button>
 
-  </div>
+            <button
+              className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl shadow-md"
+            >
+              📤 Export Data
+            </button>
 
-</div>
+          </div>
+
+        </div>
+
+        {/* Tabs */}
 
         <div className="flex gap-3 mb-6">
 
@@ -261,24 +278,24 @@ const restoreCandidate = (candidate: Candidate) => {
           ))}
 
         </div>
-                </div>
 
-<div className="mb-5">
+        {/* Search */}
 
-  <input
-    type="text"
-    placeholder="🔍 Search Candidate by Name, Email, Phone Number"
-    value={search}
-    onChange={(e) =>
-      setSearch(e.target.value)
-    }
-    className="w-full md:w-96 border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
-  />
+        <div className="mb-5">
 
-</div>
+          <input
+            type="text"
+            placeholder="🔍 Search Candidate by Name, Email, Phone Number"
+            value={search}
+            onChange={(e) =>
+              setSearch(e.target.value)
+            }
+            className="w-full md:w-96 border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
+          />
 
-<div className="bg-white rounded-xl shadow overflow-x-auto">
-                <div className="bg-white rounded-xl shadow overflow-x-auto">
+        </div>
+
+        <div className="bg-white rounded-xl shadow overflow-x-auto">
 
           <table className="min-w-full text-sm">
 
@@ -304,46 +321,68 @@ const restoreCandidate = (candidate: Candidate) => {
 
                 <th className="px-4 py-3 text-left">Location</th>
 
-                {activeTab !== "Unscreened Candidates" && (
+                                {activeTab !== "Unscreened Candidates" && (
                   <>
-                    <th className="px-4 py-3 text-left">Current CTC</th>
+                    <th className="px-4 py-3 text-left">
+                      Current CTC
+                    </th>
 
-                    <th className="px-4 py-3 text-left">Expected CTC</th>
+                    <th className="px-4 py-3 text-left">
+                      Expected CTC
+                    </th>
 
-                    <th className="px-4 py-3 text-left">Notice</th>
+                    <th className="px-4 py-3 text-left">
+                      Notice
+                    </th>
                   </>
                 )}
 
                 {activeTab === "Active Pipeline" && (
                   <>
-                    <th className="px-4 py-3 text-left">Stage</th>
-                    <th className="px-4 py-3 text-left">Remarks</th>
+                    <th className="px-4 py-3 text-left">
+                      Stage
+                    </th>
+
+                    <th className="px-4 py-3 text-left">
+                      Remarks
+                    </th>
                   </>
                 )}
 
                 {activeTab === "Rejected / NI" && (
-                  <th className="px-4 py-3 text-left">Remarks</th>
+                  <th className="px-4 py-3 text-left">
+                    Remarks
+                  </th>
                 )}
 
-                <th className="px-4 py-3 text-left">Resume</th>
+                <th className="px-4 py-3 text-left">
+                  Resume
+                </th>
 
-                <th className="px-4 py-3 text-left">Actions</th>
+                <th className="px-4 py-3 text-left">
+                  Actions
+                </th>
 
               </tr>
 
             </thead>
 
             <tbody>
-                            {filteredCandidates.map((candidate, index) => (
+
+              {filteredCandidates.map((candidate, index) => (
 
                 <tr
                   key={candidate.id}
                   className="border-b hover:bg-slate-50"
                 >
 
-                  <td className="px-4 py-3">{index + 1}</td>
+                  <td className="px-4 py-3">
+                    {index + 1}
+                  </td>
 
-                  <td className="px-4 py-3">{candidate.source}</td>
+                  <td className="px-4 py-3">
+                    {candidate.source}
+                  </td>
 
                   <td className="px-4 py-3 font-medium">
                     {candidate.name}
@@ -372,7 +411,8 @@ const restoreCandidate = (candidate: Candidate) => {
                   <td className="px-4 py-3">
                     {candidate.location}
                   </td>
-                                    {activeTab !== "Unscreened Candidates" && (
+
+                  {activeTab !== "Unscreened Candidates" && (
                     <>
                       <td className="px-4 py-3">
                         {candidate.currentCTC}
@@ -389,91 +429,103 @@ const restoreCandidate = (candidate: Candidate) => {
                   )}
 
                   {activeTab === "Active Pipeline" && (
-  <>
-    <td className="px-4 py-3">
-      {candidate.pipelineStage}
-    </td>
+                    <>
+                      <td className="px-4 py-3">
+                        {candidate.pipelineStage}
+                      </td>
 
-    <td className="px-4 py-3">
+                      <td className="px-4 py-3">
 
-      <button
-        onClick={() => openNotes(candidate)}
-        className="text-blue-600 hover:text-blue-800 hover:underline"
-      >
-        👁 View Notes
-      </button>
+                        <button
+                          onClick={() => openNotes(candidate)}
+                          className="text-blue-600 hover:text-blue-800 hover:underline"
+                        >
+                          👁 View Notes
+                        </button>
 
-    </td>
-  </>
-)}
+                      </td>
+                    </>
+                  )}
 
                   {activeTab === "Rejected / NI" && (
 
-  <td className="px-4 py-3">
+                    <td className="px-4 py-3">
 
-    <button
-      onClick={() => openNotes(candidate)}
-      className="text-blue-600 hover:text-blue-800 hover:underline"
-    >
-      👁 View Notes
-    </button>
+                      <button
+                        onClick={() => openNotes(candidate)}
+                        className="text-blue-600 hover:text-blue-800 hover:underline"
+                      >
+                        👁 View Notes
+                      </button>
 
-  </td>
+                    </td>
 
-)}
+                  )}
 
                   <td className="px-4 py-3">
+
                     {candidate.resumeUploaded ? (
-                      <button className="text-blue-600 hover:underline">
-                        View CV
+
+                      <button
+                        onClick={() => openResume(candidate)}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
+                      >
+                        📄 Resume
                       </button>
+
                     ) : (
-                      <button className="text-green-600 hover:underline">
-                        Upload CV
+
+                      <button
+                        onClick={() => openResume(candidate)}
+                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded"
+                      >
+                        Upload Resume
                       </button>
+
                     )}
+
                   </td>
-                                    <td className="px-4 py-3">
 
-                  <div className="flex gap-2 flex-wrap">
+                  <td className="px-4 py-3">
 
-  {activeTab === "Unscreened Candidates" && (
+                    <div className="flex gap-2 flex-wrap">
 
-    <button
-      onClick={() => setScreenCandidate(candidate)}
-      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
-    >
-      Screen
-    </button>
+                      {activeTab === "Unscreened Candidates" && (
 
-  )}
+                        <button
+                          onClick={() => setScreenCandidate(candidate)}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
+                        >
+                          Screen
+                        </button>
 
-  {(activeTab === "Active Pipeline" ||
-    activeTab === "Rejected / NI") && (
+                      )}
+                                            {(activeTab === "Active Pipeline" ||
+                        activeTab === "Rejected / NI") && (
 
-    <button
-      onClick={() => restoreCandidate(candidate)}
-      className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded"
-    >
-      ↩ Restore
-    </button>
+                        <button
+                          onClick={() => restoreCandidate(candidate)}
+                          className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded"
+                        >
+                          ↩ Restore
+                        </button>
 
-  )}
+                      )}
 
-  <button
-    className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
-  >
-    Edit
-  </button>
+                      <button
+                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
+                      >
+                        Edit
+                      </button>
 
-  <button
-    onClick={() => deleteCandidate(candidate.id)}
-    className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
-  >
-    Delete
-  </button>
+                      <button
+                        onClick={() => deleteCandidate(candidate.id)}
+                        className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
+                      >
+                        Delete
+                      </button>
 
-</div>  
+                    </div>
 
                   </td>
 
@@ -486,31 +538,83 @@ const restoreCandidate = (candidate: Candidate) => {
           </table>
 
         </div>
-              {showAddModal && (
-        <AddCandidateModal
-          onClose={() => setShowAddModal(false)}
-          onSave={addCandidate}
-        />
-      )}
 
-      {screenCandidate && (
-        <ScreenCandidateModal
-          candidate={screenCandidate}
-          onClose={() => setScreenCandidate(null)}
-          onShortlist={shortlistCandidate}
-          onReject={rejectCandidate}
+        {/* Add Candidate */}
+
+        {showAddModal && (
+
+          <AddCandidateModal
+            onClose={() => setShowAddModal(false)}
+            onSave={addCandidate}
+          />
+
+        )}
+
+        {/* Screening */}
+
+        {screenCandidate && (
+
+          <ScreenCandidateModal
+            candidate={screenCandidate}
+            onClose={() => setScreenCandidate(null)}
+            onShortlist={shortlistCandidate}
+            onReject={rejectCandidate}
+          />
+
+        )}
+
+        {/* Resume Viewer */}
+
+        {selectedResumeCandidate && (
+
+          <ResumeViewerModal
+
+            open={showResumeModal}
+
+            candidate={selectedResumeCandidate}
+
+            onClose={() => {
+
+              setShowResumeModal(false);
+
+              setSelectedResumeCandidate(null);
+
+            }}
+
+            onReplaceResume={(updatedCandidate) => {
+
+              setCandidates((prev) =>
+                prev.map((candidate) =>
+                  candidate.id === updatedCandidate.id
+                    ? updatedCandidate
+                    : candidate
+                )
+              );
+
+              setSelectedResumeCandidate(updatedCandidate);
+
+            }}
+
+          />
+
+        )}
+
+        {/* Notes */}
+
+        <ViewNotesModal
+
+          open={showNotesModal}
+
+          onClose={() => setShowNotesModal(false)}
+
+          candidateName={selectedCandidateName}
+
+          remarks={selectedRemarks}
+
         />
-      )}
-      <ViewNotesModal
-  open={showNotesModal}
-  onClose={() => setShowNotesModal(false)}
-  candidateName={selectedCandidateName}
-  remarks={selectedRemarks}
-/>
 
       </div>
-      
-      
+
     </MainLayout>
 
   );

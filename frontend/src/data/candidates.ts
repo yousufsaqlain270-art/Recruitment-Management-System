@@ -15,7 +15,14 @@ export interface Candidate {
   location: string;
 
   // Resume
-  resumeUploaded: boolean;
+
+resumeUploaded: boolean;
+
+resumeName: string;
+
+resumeFile: File | null;
+
+resumeURL: string;
 
   // Filled after Screening
   currentCTC: string;
@@ -65,6 +72,12 @@ const candidates: Candidate[] = [
 
     resumeUploaded: true,
 
+resumeName: "Ahmed_Khan_Resume.pdf",
+
+resumeFile: null,
+
+resumeURL: "",
+
     currentCTC: "",
 
     expectedCTC: "",
@@ -101,6 +114,12 @@ const candidates: Candidate[] = [
     location: "Hyderabad",
 
     resumeUploaded: true,
+
+resumeName: "Rahul_Sharma_Resume.pdf",
+
+resumeFile: null,
+
+resumeURL: "",
 
     currentCTC: "",
 
@@ -139,6 +158,12 @@ const candidates: Candidate[] = [
 
     resumeUploaded: true,
 
+resumeName: "Priya_Verma_Resume.pdf",
+
+resumeFile: null,
+
+resumeURL: "",
+
     currentCTC: "6 LPA",
 
     expectedCTC: "8 LPA",
@@ -176,6 +201,12 @@ const candidates: Candidate[] = [
 
     resumeUploaded: true,
 
+resumeName: "Rohit_Singh_Resume.pdf",
+
+resumeFile: null,
+
+resumeURL: "",
+
     currentCTC: "14 LPA",
 
     expectedCTC: "16 LPA",
@@ -212,6 +243,12 @@ const candidates: Candidate[] = [
     location: "Chennai",
 
     resumeUploaded: false,
+
+resumeName: "",
+
+resumeFile: null,
+
+resumeURL: "",
 
     currentCTC: "9 LPA",
 

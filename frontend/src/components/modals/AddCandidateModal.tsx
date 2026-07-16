@@ -46,6 +46,12 @@ function AddCandidateModal({
 
       resumeUploaded: false,
 
+      resumeName: "",
+
+      resumeFile: null,
+
+      resumeURL: "",
+
       currentCTC: "",
 
       expectedCTC: "",
@@ -77,6 +83,30 @@ function AddCandidateModal({
 
   };
 
+  const handleResumeUpload = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    setCandidate({
+
+      ...candidate,
+
+      resumeUploaded: true,
+
+      resumeName: file.name,
+
+      resumeFile: file,
+
+      resumeURL: URL.createObjectURL(file),
+
+    });
+
+  };
+
   const handleSave = () => {
 
     const prefix =
@@ -96,11 +126,13 @@ function AddCandidateModal({
 
   return (
 
-    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-5">
 
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-5xl p-8">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-5xl">
 
-        <div className="flex justify-between items-center mb-8">
+        {/* Header */}
+
+        <div className="flex justify-between items-center border-b px-8 py-6">
 
           <h2 className="text-2xl font-bold">
             Add Candidate
@@ -108,155 +140,186 @@ function AddCandidateModal({
 
           <button
             onClick={onClose}
-            className="text-3xl"
+            className="text-3xl hover:text-red-600"
           >
             ×
           </button>
 
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="p-8">
 
-          <select
-            name="source"
-            value={candidate.source}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          >
+          <div className="grid grid-cols-2 gap-5">
 
-            <option value="">
-              Select Source
-            </option>
+          </div>
 
-            <option>LinkedIn</option>
+                    {/* Source */}
 
-            <option>Naukri</option>
+            <select
+              name="source"
+              value={candidate.source}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            >
+              <option value="">Select Source</option>
+              <option>LinkedIn</option>
+              <option>Naukri</option>
+              <option>Job Portal</option>
+              <option>Referral</option>
+              <option>Database</option>
+              <option>Consultancy</option>
+              <option>Other</option>
+            </select>
 
-            <option>Job Portal</option>
+            {/* Recruiter */}
 
-            <option>Referral</option>
+            <select
+              name="recruiter"
+              value={candidate.recruiter}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            >
+              <option value="">Recruiter</option>
+              <option>SY</option>
+              <option>AK</option>
+              <option>AA</option>
+              <option>SW</option>
+            </select>
 
-            <option>Database</option>
+            {/* Candidate Name */}
 
-            <option>Consultancy</option>
+            <input
+              name="name"
+              placeholder="Candidate Name"
+              value={candidate.name}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-            <option>Other</option>
+            {/* Designation */}
 
-          </select>
+            <input
+              name="designation"
+              placeholder="Current Designation"
+              value={candidate.designation}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-          <select
-            name="recruiter"
-            value={candidate.recruiter}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          >
+            {/* Company */}
 
-            <option value="">
-              Recruiter
-            </option>
+            <input
+              name="company"
+              placeholder="Current Company"
+              value={candidate.company}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-            <option>SY</option>
+            {/* Experience */}
 
-            <option>AK</option>
+            <input
+              name="experience"
+              placeholder="Experience (Example: 4 Years)"
+              value={candidate.experience}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-            <option>AA</option>
+            {/* Phone */}
 
-            <option>SW</option>
+            <input
+              name="phone"
+              placeholder="Phone Number"
+              value={candidate.phone}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-          </select>
-                    <input
-            name="name"
-            placeholder="Candidate Name"
-            value={candidate.name}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+            {/* Email */}
 
-          <input
-            name="designation"
-            placeholder="Current Designation"
-            value={candidate.designation}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+            <input
+              name="email"
+              placeholder="Email Address"
+              value={candidate.email}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-          <input
-            name="company"
-            placeholder="Current Company"
-            value={candidate.company}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+            {/* Location */}
 
-          <input
-            name="experience"
-            placeholder="Experience (e.g. 4 Years)"
-            value={candidate.experience}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+            <input
+              name="location"
+              placeholder="Current Location"
+              value={candidate.location}
+              onChange={handleChange}
+              className="border rounded-lg px-4 py-2"
+            />
 
-          <input
-            name="phone"
-            placeholder="Phone Number"
-            value={candidate.phone}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+                        {/* Resume Upload */}
 
-          <input
-            name="email"
-            placeholder="Email Address"
-            value={candidate.email}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+            <div className="col-span-2">
 
-          <input
-            name="location"
-            placeholder="Current Location"
-            value={candidate.location}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+              <label className="block font-medium mb-2">
+                Resume
+              </label>
 
-          <select
-            value={candidate.resumeUploaded ? "Yes" : "No"}
-            onChange={(e) =>
-              setCandidate({
-                ...candidate,
-                resumeUploaded: e.target.value === "Yes",
-              })
-            }
-            className="border rounded-lg px-4 py-2"
-          >
-            <option>No Resume</option>
-            <option>Yes</option>
-          </select>
+              <input
+                type="file"
+                accept=".pdf,.doc,.docx"
+                onChange={handleResumeUpload}
+                className="w-full border rounded-lg px-4 py-2"
+              />
+
+              {candidate.resumeUploaded && (
+
+                <div className="mt-3 flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-4 py-3">
+
+                  <div>
+
+                    <p className="font-medium text-green-700">
+                      ✓ Resume Uploaded
+                    </p>
+
+                    <p className="text-sm text-gray-600">
+                      {candidate.resumeName}
+                    </p>
+
+                  </div>
+
+                </div>
+
+              )}
+
+            </div>
+
+          </div>
 
         </div>
 
-        <div className="flex justify-end gap-4 mt-8">
+        {/* Footer */}
+
+        <div className="border-t px-8 py-5 flex justify-end gap-4">
 
           <button
             onClick={onClose}
-            className="border rounded-lg px-5 py-2"
+            className="border rounded-lg px-6 py-2 hover:bg-gray-100"
           >
             Cancel
           </button>
 
           <button
             onClick={handleSave}
-            className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-5 py-2"
+            className="bg-blue-600 hover:bg-blue-700 text-white rounded-lg px-6 py-2"
           >
             Save Candidate
           </button>
 
         </div>
 
-      </div>
+              </div>
 
-    </div>
+
 
   );
 

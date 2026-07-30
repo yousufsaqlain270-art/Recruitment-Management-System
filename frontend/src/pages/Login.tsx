@@ -1,58 +1,125 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 function Login() {
+
   const navigate = useNavigate();
 
+  const [username, setUsername] = useState("");
+
+  const [password, setPassword] = useState("");
+
+  const handleLogin = (e: React.FormEvent) => {
+
+    e.preventDefault();
+
+    if (username.trim() && password.trim()) {
+
+      localStorage.setItem("isLoggedIn", "true");
+      localStorage.setItem("username", username);
+
+      navigate("/dashboard");
+
+    } else {
+
+      alert("Please enter Username and Password.");
+
+    }
+
+  };
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50">
-      <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
 
-        <h1 className="text-3xl font-bold text-center text-blue-600">
-          Recruitment Management System
-        </h1>
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-blue-50 to-slate-200 flex items-center justify-center p-6">
 
-        <p className="text-center text-gray-500 mt-2">
-          Welcome Back
-        </p>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md">
 
-        <div className="mt-8">
+        {/* Header */}
 
-          <label className="block mb-2 font-medium">
-            Username
-          </label>
+        <div className="bg-blue-600 text-white rounded-t-2xl px-8 py-6 text-center">
 
-          <input
-            type="text"
-            placeholder="Enter Username"
-            className="w-full border rounded-lg p-3 mb-5 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+          <h1 className="text-3xl font-bold">
+            Recruitment Management System
+          </h1>
 
-          <label className="block mb-2 font-medium">
-            Password
-          </label>
+          <p className="text-blue-100 mt-2">
+            Secure Login
+          </p>
 
-          <input
-            type="password"
-            placeholder="Enter Password"
-            className="w-full border rounded-lg p-3 mb-8 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
+        </div>
+
+        {/* Login Form */}
+
+        <form
+          onSubmit={handleLogin}
+          className="p-8"
+        >
+
+          <div className="mb-5">
+
+            <label className="block font-medium mb-2">
+              Username
+            </label>
+
+            <input
+              type="text"
+              placeholder="Enter Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+
+          </div>
+
+          <div className="mb-6">
+
+            <label className="block font-medium mb-2">
+              Password
+            </label>
+
+            <input
+              type="password"
+              placeholder="Enter Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+            />
+
+          </div>
 
           <button
-            onClick={() => navigate("/dashboard")}
-            className="w-full bg-blue-600 text-white rounded-lg py-3 hover:bg-blue-700 transition"
+            type="submit"
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition"
           >
             Login
           </button>
 
-        </div>
+          {/* Footer */}
 
-        <p className="text-center text-gray-400 text-sm mt-8">
-          Version 1.0
-        </p>
+          <div className="mt-8 border-t pt-4 text-center">
+
+                <p className="text-sm text-gray-600">
+              Designed & Developed by
+            </p>
+
+            <p className="text-sm font-semibold text-blue-600">
+              Saqlain Wani
+            </p>
+
+            <p className="text-xs text-gray-400">
+              Version 1.0
+            </p>
+
+          </div>
+
+        </form>
 
       </div>
+
     </div>
+
   );
+
 }
 
 export default Login;

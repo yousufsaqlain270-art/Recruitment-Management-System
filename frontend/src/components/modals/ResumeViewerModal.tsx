@@ -14,43 +14,85 @@ function ResumeViewerModal({
   onClose,
   onReplaceResume,
 }: Props) {
+
   if (!open) return null;
 
-  const replaceResume = (
+  const resumeUrl =
+    candidate.resumeName
+      ? `http://127.0.0.1:5000/uploads/resumes/${candidate.resumeName}`
+      : "";
+
+  const isPDF =
+    candidate.resumeName
+      ?.toLowerCase()
+      .endsWith(".pdf");
+
+  const replaceResume = async (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
+
     const file = e.target.files?.[0];
 
     if (!file) return;
 
-    const updatedCandidate: Candidate = {
-      ...candidate,
-      resumeUploaded: true,
-      resumeFile: file,
-      resumeName: file.name,
-      resumeURL: URL.createObjectURL(file),
-    };
+    const formData = new FormData();
 
-    onReplaceResume(updatedCandidate);
+    formData.append("resume", file);
+
+    try {
+
+      const response = await fetch(
+
+        `http://127.0.0.1:5000/api/candidates/${candidate.id}/upload-resume`,
+
+        {
+
+          method: "POST",
+
+          body: formData,
+
+        }
+
+      );
+
+      if (!response.ok) {
+
+        throw new Error("Upload Failed");
+
+      }
+
+      const data = await response.json();
+
+      onReplaceResume({
+
+        ...candidate,
+
+        resumeUploaded: true,
+
+        resumeName: data.resume_file_name,
+
+      });
+
+    } catch (err) {
+
+      console.error(err);
+
+      alert("Unable to upload resume.");
+
+    }
+
   };
 
   const downloadResume = () => {
-    if (!candidate.resumeURL) return;
 
-    const link = document.createElement("a");
+    if (!resumeUrl) return;
 
-    link.href = candidate.resumeURL;
+    window.open(resumeUrl, "_blank");
 
-    link.download = candidate.resumeName || "Resume";
-
-    link.click();
   };
 
-  const isPDF =
-    candidate.resumeURL &&
-    candidate.resumeURL.toLowerCase().endsWith(".pdf");
+    return (
 
-  return (
     <div className="fixed inset-0 bg-black/50 flex justify-center items-center z-50 p-6">
 
       <div className="bg-white rounded-2xl shadow-2xl w-[90vw] h-[90vh] flex flex-col overflow-hidden">
@@ -108,7 +150,7 @@ function ResumeViewerModal({
               isPDF ? (
 
                 <iframe
-                  src={candidate.resumeURL}
+                  src={resumeUrl}
                   title="Resume Preview"
                   className="w-full h-full rounded-xl"
                 />
@@ -127,8 +169,7 @@ function ResumeViewerModal({
                   </h3>
 
                   <p className="text-gray-500">
-                    DOC / DOCX files cannot be previewed
-                    inside the browser.
+                    DOC / DOCX files cannot be previewed inside the browser.
                   </p>
 
                   <p className="text-gray-500">
@@ -164,7 +205,7 @@ function ResumeViewerModal({
 
         </div>
 
-        {/* Resume Details */}
+        {/* Footer */}
 
         <div className="border-t bg-white px-8 py-5">
 
@@ -213,14 +254,16 @@ function ResumeViewerModal({
               </p>
 
               <span className="inline-block px-3 py-1 rounded-full bg-green-100 text-green-700 font-semibold text-sm">
-                Uploaded
+
+                {candidate.resumeUploaded
+                  ? "Uploaded"
+                  : "Not Uploaded"}
+
               </span>
 
             </div>
 
           </div>
-
-          {/* Footer Buttons */}
 
           <div className="flex justify-end gap-4">
 
@@ -265,7 +308,9 @@ function ResumeViewerModal({
       </div>
 
     </div>
+
   );
+
 }
 
 export default ResumeViewerModal;

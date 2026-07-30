@@ -11,6 +11,9 @@ type RoleData = {
   location: string;
   status: string;
   jobDescription: string;
+
+  jdFile?: string;
+  jdFileName?: string;
 };
 
 type Props = {
@@ -37,6 +40,8 @@ function AddRoleModal({
       location: "",
       status: "Open",
       jobDescription: "",
+      jdFile: "",
+      jdFileName: "",
     }
   );
 
@@ -47,12 +52,32 @@ function AddRoleModal({
   });
 
   const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
   ) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value,
     });
+  };
+
+  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      setFormData({
+        ...formData,
+        jdFile: reader.result as string,
+        jdFileName: file.name,
+      });
+    };
+
+    reader.readAsDataURL(file);
   };
 
   const handleSave = () => {
@@ -82,227 +107,146 @@ function AddRoleModal({
     setErrors(newErrors);
 
     if (!valid) return;
-
+    console.log("Modal Save", formData);
     onSave(formData);
-    onClose();
   };
 
   return (
     <div className="fixed inset-0 bg-black/40 flex justify-center items-center z-50 p-5">
-
       <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl">
 
-        {/* Header */}
-
         <div className="flex justify-between items-center border-b px-6 py-4">
-
           <h2 className="text-2xl font-bold">
             {isEdit ? "Edit Role" : "Add New Role"}
           </h2>
 
-          <button
-            onClick={onClose}
-            className="hover:bg-gray-100 p-2 rounded-full"
-          >
-            <X size={22} />
+          <button onClick={onClose}>
+            <X />
           </button>
-
         </div>
 
-        {/* Body */}
+        <div className="p-6 grid grid-cols-2 gap-5">
 
-        <div className="p-6">
+          <input
+            name="title"
+            placeholder="Job Title"
+            value={formData.title}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-          <div className="grid grid-cols-2 gap-5">
+          <input
+            name="client"
+            placeholder="Client"
+            value={formData.client}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-            {/* Job Title */}
+          <input
+            name="recruiter"
+            placeholder="Recruiter"
+            value={formData.recruiter}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-            <div>
-              <label className="font-medium">
-                Job Title *
-              </label>
+          <input
+            name="hiringManager"
+            placeholder="Hiring Manager"
+            value={formData.hiringManager}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-              <input
-                name="title"
-                value={formData.title}
-                onChange={handleChange}
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
+          <input
+            name="experience"
+            placeholder="Experience"
+            value={formData.experience}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-              {errors.title && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.title}
-                </p>
-              )}
-            </div>
+          <input
+            name="budget"
+            placeholder="Budget"
+            value={formData.budget}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-            {/* Client */}
+          <input
+            name="location"
+            placeholder="Location"
+            value={formData.location}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          />
 
-            <div>
-              <label className="font-medium">
-                Client Name *
-              </label>
+          <select
+            name="status"
+            value={formData.status}
+            onChange={handleChange}
+            className="border rounded-lg px-4 py-2"
+          >
+            <option>Open</option>
+            <option>Hold</option>
+            <option>Closed</option>
+          </select>
 
-              <input
-                name="client"
-                value={formData.client}
-                onChange={handleChange}
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
-
-              {errors.client && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.client}
-                </p>
-              )}
-            </div>
-
-            {/* Recruiter */}
-
-            <div>
-              <label className="font-medium">
-                Recruiter *
-              </label>
-
-              <input
-                name="recruiter"
-                value={formData.recruiter}
-                onChange={handleChange}
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
-
-              {errors.recruiter && (
-                <p className="text-red-500 text-sm mt-1">
-                  {errors.recruiter}
-                </p>
-              )}
-            </div>
-
-            {/* Hiring Manager */}
-
-            <div>
-              <label className="font-medium">
-                Hiring Manager
-              </label>
-
-              <input
-                name="hiringManager"
-                value={formData.hiringManager}
-                onChange={handleChange}
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
-            </div>
-
-            {/* Experience */}
-
-            <div>
-              <label className="font-medium">
-                Experience
-              </label>
-
-              <input
-                name="experience"
-                value={formData.experience}
-                onChange={handleChange}
-                placeholder="3-5 Years"
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
-            </div>
-
-            {/* Budget */}
-
-            <div>
-              <label className="font-medium">
-                Budget
-              </label>
-
-              <input
-                name="budget"
-                value={formData.budget}
-                onChange={handleChange}
-                placeholder="18 LPA"
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
-            </div>
-
-            {/* Location */}
-
-            <div>
-              <label className="font-medium">
-                Location
-              </label>
-
-              <input
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              />
-            </div>
-
-            {/* Status */}
-
-            <div>
-              <label className="font-medium">
-                Status
-              </label>
-
-              <select
-                name="status"
-                value={formData.status}
-                onChange={handleChange}
-                className="w-full border rounded-lg px-4 py-2 mt-1"
-              >
-                <option>Open</option>
-                <option>Hold</option>
-                <option>Closed</option>
-              </select>
-            </div>
-
-          </div>
-
-          {/* Job Description */}
-
-          <div className="mt-5">
-
-            <label className="font-medium">
-              Job Description
-            </label>
-
+          <div className="col-span-2">
             <textarea
               name="jobDescription"
+              rows={6}
+              placeholder="Job Description"
               value={formData.jobDescription}
               onChange={handleChange}
-              rows={6}
-              className="w-full border rounded-lg px-4 py-3 mt-1"
+              className="border rounded-lg w-full px-4 py-2"
             />
+          </div>
 
+          <div className="col-span-2">
+            <label className="font-medium"></label>
+
+            <label className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg cursor-pointer hover:bg-blue-700">
+  Upload JD
+
+  <input
+    type="file"
+    accept=".pdf,.doc,.docx"
+    onChange={handleFile}
+    className="hidden"
+  />
+</label>
+
+            {formData.jdFileName && (
+              <p className="text-green-600 mt-2">
+                {formData.jdFileName}
+              </p>
+            )}
           </div>
 
         </div>
 
-        {/* Footer */}
-
-        <div className="flex justify-end gap-3 border-t px-6 py-4">
+        <div className="border-t p-5 flex justify-end gap-3">
 
           <button
             onClick={onClose}
-            className="px-5 py-2 border rounded-lg hover:bg-gray-100"
+            className="border px-5 py-2 rounded-lg"
           >
             Cancel
           </button>
 
           <button
             onClick={handleSave}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg"
+            className="bg-blue-600 text-white px-6 py-2 rounded-lg"
           >
-            {isEdit ? "Update Role" : "Save Role"}
+            Save Role
           </button>
 
         </div>
 
       </div>
-
     </div>
   );
 }

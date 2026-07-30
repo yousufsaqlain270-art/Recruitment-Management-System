@@ -1,11 +1,10 @@
 import { useState } from "react";
-import type { Candidate } from "../../data/candidates";
 
 type Props = {
-  candidate: Candidate;
+  candidate: any;
   onClose: () => void;
-  onShortlist: (candidate: Candidate) => void;
-  onReject: (candidate: Candidate) => void;
+  onShortlist: (data: any) => void;
+  onReject: (data: any) => void;
 };
 
 function ScreenCandidateModal({
@@ -15,161 +14,177 @@ function ScreenCandidateModal({
   onReject,
 }: Props) {
 
-  const [form, setForm] = useState(candidate);
+  const [currentCTC, setCurrentCTC] = useState(
+    candidate.currentCTC || ""
+  );
 
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement
-    >
-  ) => {
+  const [expectedCTC, setExpectedCTC] = useState(
+    candidate.expectedCTC || ""
+  );
 
-    const { name, value } = e.target;
+  const [noticePeriod, setNoticePeriod] = useState(
+    candidate.noticePeriod || ""
+  );
 
-    setForm({
-      ...form,
-      [name]: value,
-    });
+  const [reasonForChange, setReasonForChange] = useState(
+    candidate.reasonForChange || ""
+  );
 
+  const [notes, setNotes] = useState(
+    candidate.remarks || ""
+  );
+
+  const payload = {
+    current_ctc: currentCTC,
+    expected_ctc: expectedCTC,
+    notice_period: noticePeriod,
+    reason_for_change: reasonForChange,
+    remarks: notes,
   };
 
   return (
-
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
 
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-4xl p-8">
+      <div className="bg-white rounded-xl w-[700px] p-6 shadow-xl">
 
-        <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-semibold mb-5">
+          Screen Candidate
+        </h2>
 
-          <h2 className="text-2xl font-bold">
-            Candidate Screening
-          </h2>
+        <div className="grid grid-cols-2 gap-3 mb-6">
 
-          <button
-            onClick={onClose}
-            className="text-3xl"
-          >
-            ×
-          </button>
+          <div>
+            <b>Name</b><br />
+            {candidate.name}
+          </div>
 
-        </div>
-                <div className="grid grid-cols-2 gap-5">
+          <div>
+            <b>Company</b><br />
+            {candidate.company}
+          </div>
 
-          <input
-            value={form.name}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
+          <div>
+            <b>Designation</b><br />
+            {candidate.designation}
+          </div>
 
-          <input
-            value={form.designation}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
+          <div>
+            <b>Experience</b><br />
+            {candidate.experience}
+          </div>
 
-          <input
-            value={form.company}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
+          <div>
+            <b>Phone</b><br />
+            {candidate.phone}
+          </div>
 
-          <input
-            value={form.experience}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
+          <div>
+            <b>Email</b><br />
+            {candidate.email}
+          </div>
 
-          <input
-            value={form.phone}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
+          <div>
+            <b>LinkedIn</b><br />
+            <a
+              href={candidate.linkedin}
+              target="_blank"
+              className="text-blue-600 underline"
+            >
+              Open Profile
+            </a>
+          </div>
 
-          <input
-            value={form.email}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
-
-          <input
-            value={form.location}
-            disabled
-            className="border rounded-lg px-4 py-2 bg-gray-100"
-          />
-
-          <div></div>
-
-          <input
-            name="currentCTC"
-            placeholder="Current CTC"
-            value={form.currentCTC}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
-
-          <input
-            name="expectedCTC"
-            placeholder="Expected CTC"
-            value={form.expectedCTC}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
-
-          <input
-            name="noticePeriod"
-            placeholder="Notice Period"
-            value={form.noticePeriod}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
-
-          <input
-            name="reasonForChange"
-            placeholder="Reason for Job Change"
-            value={form.reasonForChange}
-            onChange={handleChange}
-            className="border rounded-lg px-4 py-2"
-          />
+          <div>
+            <b>Resume</b><br />
+            {candidate.resumeName}
+          </div>
 
         </div>
 
-        <textarea
-          rows={5}
-          name="remarks"
-          placeholder="Recruiter Notes / Screening Remarks"
-          value={form.remarks}
-          onChange={handleChange}
-          className="border rounded-lg px-4 py-3 w-full mt-6"
-        />
-                <div className="flex justify-end gap-4 mt-8">
+        <div className="grid grid-cols-2 gap-4">
+
+          <div>
+
+            <label>Current CTC</label>
+
+            <input
+              className="border rounded-lg w-full p-2"
+              value={currentCTC}
+              onChange={(e)=>setCurrentCTC(e.target.value)}
+            />
+
+          </div>
+
+          <div>
+
+            <label>Expected CTC</label>
+
+            <input
+              className="border rounded-lg w-full p-2"
+              value={expectedCTC}
+              onChange={(e)=>setExpectedCTC(e.target.value)}
+            />
+
+          </div>
+
+          <div>
+
+            <label>Notice Period</label>
+
+            <input
+              className="border rounded-lg w-full p-2"
+              value={noticePeriod}
+              onChange={(e)=>setNoticePeriod(e.target.value)}
+            />
+
+          </div>
+
+          <div>
+
+            <label>Reason for Change</label>
+
+            <input
+              className="border rounded-lg w-full p-2"
+              value={reasonForChange}
+              onChange={(e)=>setReasonForChange(e.target.value)}
+            />
+
+          </div>
+
+        </div>
+
+        <div className="mt-5">
+
+          <label>Notes</label>
+
+          <textarea
+            rows={5}
+            className="border rounded-lg w-full p-3"
+            value={notes}
+            onChange={(e)=>setNotes(e.target.value)}
+          />
+
+        </div>
+
+        <div className="flex justify-end gap-3 mt-6">
 
           <button
             onClick={onClose}
-            className="border rounded-lg px-5 py-2"
+            className="px-5 py-2 border rounded-lg"
           >
             Cancel
           </button>
 
           <button
-            onClick={() =>
-              onReject({
-                ...form,
-                stage: "Rejected / NI",
-              })
-            }
-            className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded-lg"
+            onClick={()=>onReject(payload)}
+            className="bg-red-600 text-white px-5 py-2 rounded-lg"
           >
-            Reject / NI
+            Reject
           </button>
 
           <button
-            onClick={() =>
-              onShortlist({
-                ...form,
-                stage: "Active Pipeline",
-                pipelineStage: "Shortlisted",
-              })
-            }
-            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg"
+            onClick={()=>onShortlist(payload)}
+            className="bg-green-600 text-white px-5 py-2 rounded-lg"
           >
             Shortlist
           </button>
@@ -179,9 +194,7 @@ function ScreenCandidateModal({
       </div>
 
     </div>
-
   );
-
 }
 
 export default ScreenCandidateModal;

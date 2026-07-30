@@ -4,6 +4,14 @@ import MainLayout from "../components/layout/MainLayout";
 import AddRoleModal from "../components/modals/AddRoleModal";
 import ViewRoleModal from "../components/modals/ViewRoleModal";
 import DeleteRoleModal from "../components/modals/DeleteRoleModal";
+import { useEffect } from "react";
+
+
+import {
+  getRoles,
+  createRole,
+  updateRole,
+} from "../services/roleService";
 
 import {
   Search,
@@ -34,61 +42,7 @@ type Role = {
 
 function ActiveRoles() {
 
-  const [roles, setRoles] = useState<Role[]>([
-    {
-      id: "RMS-001",
-      title: "Python Developer",
-      client: "ABC Technologies",
-      recruiter: "Sameer",
-      hiringManager: "Rahul",
-      experience: "3-5 Years",
-      budget: "18 LPA",
-      location: "Bangalore",
-      status: "Open",
-
-      employmentType: "Full Time",
-      positions: 2,
-
-      skills:
-        "Python, Django, REST API, PostgreSQL",
-
-      jdFileName:
-        "Python_Developer_JD.pdf",
-
-      jdFile:
-        "/sample-jd.pdf",
-
-      jobDescription:
-        "Develop and maintain Python applications using Django, REST APIs and PostgreSQL.",
-    },
-
-    {
-      id: "RMS-002",
-      title: "Business Analyst",
-      client: "XYZ Pvt Ltd",
-      recruiter: "Sameer",
-      hiringManager: "Ankit",
-      experience: "2-4 Years",
-      budget: "12 LPA",
-      location: "Remote",
-      status: "Hold",
-
-      employmentType: "Full Time",
-      positions: 1,
-
-      skills:
-        "BRD, FRD, Agile, SQL",
-
-      jdFileName:
-        "Business_Analyst_JD.pdf",
-
-      jdFile:
-        "/sample-jd.pdf",
-
-      jobDescription:
-        "Requirement gathering, stakeholder management, documentation and Agile ceremonies.",
-    },
-  ]);
+  const [roles, setRoles] = useState<Role[]>([]);
 
   const [search, setSearch] =
     useState("");
@@ -105,103 +59,195 @@ function ActiveRoles() {
   const [selectedRole, setSelectedRole] =
     useState<Role | null>(null);
 
+const loadRoles = async () => {
+
+  try {
+
+    const data = await getRoles();
+
+    const formatted = data.map((role: any) => ({
+
+      id: role.id,
+
+      title: role.job_title,
+
+      client: role.client,
+
+      recruiter: role.recruiter,
+
+      hiringManager: "",
+
+      experience: "",
+
+      budget: "",
+
+      location: "",
+
+      status: role.status,
+
+      employmentType: "",
+
+      positions: 1,
+
+      skills: "",
+
+      jobDescription: role.job_description || "",
+
+      jdFileName: role.jd_file_name || "",
+
+      jdFile: role.jd_file_path || "",
+
+    }));
+
+    setRoles(formatted);
+
+  } catch (err: any) {
+
+  console.error("Save Role Error:", err);
+
+  if (err instanceof Error) {
+    alert(err.message);
+  } else {
+    alert("Unknown error");
+  }
+
+}
+
+};
+
+useEffect(() => {
+
+  loadRoles();
+
+}, []);
+  
+
   // ---------------- SAVE ROLE ----------------
 
-  const handleSaveRole = (
-    role: Omit<Role, "id">
-  ) => {
+  const handleSaveRole = async (
+  role: Omit<Role, "id">
+) => {
+
+  try {
 
     if (selectedRole) {
 
-      setRoles(
+      await updateRole(selectedRole.id as any, {
 
-        roles.map((r) =>
+  job_title: role.title,
 
-          r.id === selectedRole.id
+  client: role.client,
 
-            ? {
-                ...selectedRole,
-                ...role,
-              }
+  recruiter: role.recruiter,
 
-            : r
+  status: role.status,
 
-        )
+  job_description: role.jobDescription,
 
-      );
+  jd_file: role.jdFile,
+
+  jd_file_name: role.jdFileName,
+
+});
 
     } else {
 
-      const newRole: Role = {
+      await createRole({
 
-        id: `RMS-${String(
-          roles.length + 1
-        ).padStart(3, "0")}`,
+  job_title: role.title,
 
-        ...role,
+  client: role.client,
 
-      };
+  recruiter: role.recruiter,
 
-      setRoles([
-        ...roles,
-        newRole,
-      ]);
+  status: role.status,
 
+  job_description: role.jobDescription,
+
+  jd_file: role.jdFile,
+
+  jd_file_name: role.jdFileName,
+
+  user_id: 1
+
+});
     }
+
+    await loadRoles();
 
     setSelectedRole(null);
 
     setShowAddModal(false);
 
-  };
+  } catch (err: any) {
+
+  console.error("SAVE ERROR", err);
+
+  if (err instanceof Error) {
+    alert(err.message);
+  } else {
+    alert("Unknown error");
+  }
+
+}
+};
 
     // ---------------- DELETE ROLE ----------------
 
-  const handleDeleteRole = () => {
+  const handleDeleteRole = async () => {
 
-    if (!selectedRole) return;
+  if (!selectedRole) return;
 
-    setRoles(
+  try {
 
-      roles.filter(
-
-        (role) => role.id !== selectedRole.id
-
-      )
-
+    await fetch(
+      `http://127.0.0.1:5000/api/roles/${selectedRole.id}`,
+      {
+        method: "DELETE",
+      }
     );
+
+    await loadRoles();
 
     setShowDeleteModal(false);
 
     setSelectedRole(null);
 
-  };
+  } catch (error) {
+
+    console.error(error);
+
+    alert("Unable to delete role.");
+
+  }
+
+};
 
   // ---------------- SEARCH ----------------
 
   const filteredRoles = roles.filter((role) =>
 
-    role.id
-      .toLowerCase()
-      .includes(search.toLowerCase()) ||
+  String(role.id)
+    .toLowerCase()
+    .includes(search.toLowerCase()) ||
 
-    role.title
-      .toLowerCase()
-      .includes(search.toLowerCase()) ||
+  role.title
+    .toLowerCase()
+    .includes(search.toLowerCase()) ||
 
-    role.client
-      .toLowerCase()
-      .includes(search.toLowerCase()) ||
+  role.client
+    .toLowerCase()
+    .includes(search.toLowerCase()) ||
 
-    role.recruiter
-      .toLowerCase()
-      .includes(search.toLowerCase()) ||
+  role.recruiter
+    .toLowerCase()
+    .includes(search.toLowerCase()) ||
 
-    role.status
-      .toLowerCase()
-      .includes(search.toLowerCase())
+  role.status
+    .toLowerCase()
+    .includes(search.toLowerCase())
 
-  );
+);
 
   return (
 

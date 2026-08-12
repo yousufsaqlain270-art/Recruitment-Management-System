@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useCandidates } from "../hooks/useCandidates";
+import CandidateTable from "../components/candidate/tables/CandidateTable";
+import CandidateHeader from "../components/candidate/cards/CandidateHeader";
+import CandidateTabs from "../components/candidate/filters/CandidateTabs";
+import CandidateSearch from "../components/candidate/filters/CandidateSearch";
+import CandidateBulkActions from "../components/candidate/cards/CandidateBulkActions";
 
 import MainLayout from "../components/layout/MainLayout";
 
@@ -15,13 +21,12 @@ import { getRoles } from "../services/roleService";
 import { readExcelFile } from "../utils/excelImport";
 
 import {
-  getCandidates,
   createCandidate,
   updateCandidate,
   deleteCandidate,
 } from "../services/candidateService";
 
-import type { Candidate } from "../data/candidates";
+import type { Candidate } from "../types/candidate";
 
 function CandidateTracker() {
 
@@ -30,7 +35,10 @@ function CandidateTracker() {
 
   console.log("Role ID:", roleId);
 
-  const [candidates, setCandidates] = useState<Candidate[]>([]);
+  const {
+  candidates,
+  fetchCandidates,
+} = useCandidates();
 
   const [showAddModal, setShowAddModal] = useState(false);
 
@@ -73,41 +81,6 @@ function CandidateTracker() {
   // ==========================================
   // LOAD CANDIDATES
   // ==========================================
-
-const fetchCandidates = async (roleFilterId: number | null = actualRoleId) => {
-  try {
-    const data = await getCandidates(roleFilterId ?? undefined);
-
-    const formatted: Candidate[] = data.map((candidate: any) => ({
-      id: candidate.id,
-      source: candidate.source,
-      recruiter: candidate.recruiter || "",
-      name: candidate.name,
-      linkedin: candidate.linkedin || "",
-      designation: candidate.designation || "",
-      company: candidate.company,
-      experience: String(candidate.experience ?? ""),
-      phone: candidate.phone,
-      email: candidate.email,
-      location: candidate.location,
-      resumeUploaded: !!candidate.resume_file_name,
-      resumeName: candidate.resume_file_name || "",
-      resumePath: candidate.resume_file_path || "",
-      currentCTC: String(candidate.current_ctc ?? ""),
-      expectedCTC: String(candidate.expected_ctc ?? ""),
-      noticePeriod: candidate.notice_period || "",
-      reasonForChange: candidate.reason_for_change || "",
-      remarks: candidate.remarks || "",
-      stage: candidate.stage || "Unscreened Candidates",
-      pipelineStage: candidate.pipeline_stage || "",
-    }));
-
-    setCandidates(formatted);
-  } catch (err) {
-    console.error(err);
-    alert("Unable to load candidates.");
-  }
-};
 
   useEffect(() => {
   async function loadRoleId() {
@@ -213,89 +186,7 @@ useEffect(() => {
     alert("Unable to save candidate.");
   }
 };
-  // ==========================================
-// SCREEN / SHORTLIST
-// ==========================================
-
-const shortlistCandidate = async (
-  updatedCandidate: Candidate
-) => {
-
-  try {
-
-    await updateCandidate(updatedCandidate.id, {
-
-      stage: "Active Pipeline",
-
-      pipeline_stage:
-        updatedCandidate.pipelineStage,
-
-      current_ctc:
-        Number(updatedCandidate.currentCTC) || 0,
-
-      expected_ctc:
-        Number(updatedCandidate.expectedCTC) || 0,
-
-      notice_period:
-        updatedCandidate.noticePeriod,
-
-      reason_for_change:
-        updatedCandidate.reasonForChange,
-
-      remarks:
-        updatedCandidate.remarks,
-
-    });
-
-    await fetchCandidates();
-
-    setScreenCandidate(null);
-
-  } catch (err) {
-
-    console.error(err);
-
-    alert("Unable to shortlist candidate.");
-
-  }
-
-};
-
-// ==========================================
-// REJECT
-// ==========================================
-
-const rejectCandidate = async (
-  updatedCandidate: Candidate
-) => {
-
-  try {
-
-    await updateCandidate(updatedCandidate.id, {
-
-      stage: "Rejected / NI",
-
-      pipeline_stage: "",
-
-      remarks:
-        updatedCandidate.remarks,
-
-    });
-
-    await fetchCandidates();
-
-    setScreenCandidate(null);
-
-  } catch (err) {
-
-    console.error(err);
-
-    alert("Unable to reject candidate.");
-
-  }
-
-};
-
+  
 // ==========================================
 // DELETE SINGLE
 // ==========================================
@@ -723,6 +614,24 @@ const openResume = (
 
 };
 
+const handleStageChange = async (
+  candidate: Candidate,
+  newStage: string
+) => {
+  try {
+    await updateCandidate(candidate.id, {
+      pipeline_stage: newStage,
+      stage: "Active Pipeline",
+    });
+
+    await fetchCandidates(actualRoleId ?? undefined);
+
+  } catch (err) {
+    console.error(err);
+    alert("Unable to update candidate stage.");
+  }
+};
+
 return (
 
   <MainLayout>
@@ -731,691 +640,57 @@ return (
 
             {/* Header */}
 
-      <div className="flex justify-between items-center mb-6">
-
-        <div>
-
-          <h1 className="text-3xl font-bold">
-
-            Candidate Tracker
-
-          </h1>
-
-          <p className="text-gray-500 mt-1">
-
-            Role ID : {roleId}
-
-          </p>
-
-        </div>
-
-        <div className="flex flex-wrap gap-4">
-
-          <button
-
-            onClick={() => setShowAddModal(true)}
-
-            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl shadow-md"
-
-          >
-
-            👤 Add Candidate
-
-          </button>
-
-          <button
-
-            onClick={() => setShowImportModal(true)}
-
-            className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded-xl shadow-md"
-
-          >
-
-            📥 Import Excel
-
-          </button>
-
-          <button
-
-            onClick={() => setShowAIModal(true)}
-
-            className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-xl shadow-md"
-
-          >
-
-            🤖 AI CV Parsing
-
-          </button>
-
-          <button
-
-            onClick={exportCandidates}
-
-            className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-3 rounded-xl shadow-md"
-
-          >
-
-            📤 Export Data
-
-          </button>
-
-        </div>
-
-      </div>
+      <CandidateHeader
+  roleId={roleId}
+  onAdd={() => setShowAddModal(true)}
+  onImport={() => setShowImportModal(true)}
+  onAI={() => setShowAIModal(true)}
+  onExport={exportCandidates}
+/>
 
       {/* Tabs */}
 
-      <div className="flex gap-3 mb-6">
-
-        {[
-
-          "Unscreened Candidates",
-
-          "Active Pipeline",
-
-          "Rejected / NI",
-
-        ].map((tab) => (
-
-          <button
-
-            key={tab}
-
-            onClick={() => setActiveTab(tab)}
-
-            className={`px-5 py-2 rounded-lg font-medium transition ${
-
-              activeTab === tab
-
-                ? "bg-blue-600 text-white"
-
-                : "bg-gray-200 hover:bg-gray-300"
-
-            }`}
-
-          >
-
-            {tab}
-
-          </button>
-
-        ))}
-
-      </div>
+      <CandidateTabs
+  activeTab={activeTab}
+  setActiveTab={setActiveTab}
+/>
 
       {/* Search */}
 
       <div className="mb-5">
 
-        {selectedCandidates.length > 0 && (
+        <CandidateBulkActions
+  selectedCount={selectedCandidates.length}
+  onClear={() => setSelectedCandidates([])}
+  onDelete={deleteSelectedCandidates}
+/>
 
-          <div className="mb-5 flex items-center justify-between bg-blue-50 border border-blue-200 rounded-xl px-5 py-4">
-
-            <div className="font-medium text-blue-700">
-
-              ✓ {selectedCandidates.length} Candidate(s) Selected
-
-            </div>
-
-            <div className="flex gap-3">
-
-              <button
-
-                onClick={() => setSelectedCandidates([])}
-
-                className="px-5 py-2 border rounded-lg hover:bg-gray-100"
-
-              >
-
-                Clear Selection
-
-              </button>
-
-              <button
-
-                onClick={deleteSelectedCandidates}
-
-                className="px-5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg"
-
-              >
-
-                🗑 Delete Selected
-
-              </button>
-
-            </div>
-
-          </div>
-
-        )}
-
-        <input
-
-          type="text"
-
-          placeholder="🔍 Search Candidate by Name, Email, Phone Number"
-
-          value={search}
-
-          onChange={(e) =>
-
-            setSearch(e.target.value)
-
-          }
-
-          className="w-full md:w-96 border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 outline-none"
-
-        />
+        <CandidateSearch
+  search={search}
+  setSearch={setSearch}
+/>
 
       </div>
 
       {/* Table */}
 
-      <div className="bg-white rounded-xl shadow overflow-x-auto">
-
-        <table className="min-w-full text-sm">
-
-          <thead className="bg-slate-100">
-
-            <tr>
-
-              <th className="px-4 py-3 text-center">
-
-                <input
-
-                  type="checkbox"
-
-                  checked={
-
-                    filteredCandidates.length > 0 &&
-
-                    selectedCandidates.length ===
-
-                      filteredCandidates.length
-
-                  }
-
-                  onChange={toggleSelectAll}
-
-                  className="w-4 h-4 cursor-pointer"
-
-                />
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                S.No
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Source
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Candidate Name
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Designation
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Company
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Experience
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Phone
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Email
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Location
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                LinkedIn
-
-              </th>
-
-              {activeTab !== "Unscreened Candidates" && (
-
-                <>
-
-                  <th className="px-4 py-3">
-
-                    Current CTC
-
-                  </th>
-
-                  <th className="px-4 py-3">
-
-                    Expected CTC
-
-                  </th>
-
-                  <th className="px-4 py-3">
-
-                    Notice
-
-                  </th>
-
-                </>
-
-              )}
-
-              {activeTab === "Active Pipeline" && (
-
-                <>
-
-                  <th className="px-4 py-3">
-
-                    Stage
-
-                  </th>
-
-                  <th className="px-4 py-3">
-
-                    Remarks
-
-                  </th>
-
-                </>
-
-              )}
-
-              {activeTab === "Rejected / NI" && (
-
-                <th className="px-4 py-3">
-
-                  Remarks
-
-                </th>
-
-              )}
-
-              <th className="px-4 py-3">
-
-                Resume
-
-              </th>
-
-              <th className="px-4 py-3">
-
-                Actions
-
-              </th>
-
-            </tr>
-
-          </thead>
-
-          <tbody>
-
-          {filteredCandidates.map((candidate, index) => (
-
-  <tr
-
-    key={candidate.id}
-
-    className="border-b hover:bg-slate-50"
-
-  >
-
-    <td className="px-4 py-3 text-center">
-
-      <input
-
-        type="checkbox"
-
-        checked={selectedCandidates.includes(candidate.id)}
-
-        onChange={() =>
-
-          toggleCandidateSelection(candidate.id)
-
-        }
-
-        className="w-4 h-4 cursor-pointer"
-
-      />
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {index + 1}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.source}
-
-    </td>
-
-    <td className="px-4 py-3 font-medium">
-
-      {candidate.name}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.designation}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.company}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.experience}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.phone}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.email}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.location}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      {candidate.linkedin ? (
-
-        <a
-
-          href={candidate.linkedin}
-
-          target="_blank"
-
-          rel="noopener noreferrer"
-
-          className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
-
-        >
-
-          🔗 Open Profile
-
-        </a>
-
-      ) : (
-
-        <span className="text-gray-400">
-
-          —
-
-        </span>
-
-      )}
-
-    </td>
-
-    {activeTab !== "Unscreened Candidates" && (
-
-      <>
-
-        <td className="px-4 py-3">
-
-          {candidate.currentCTC}
-
-        </td>
-
-        <td className="px-4 py-3">
-
-          {candidate.expectedCTC}
-
-        </td>
-
-        <td className="px-4 py-3">
-
-          {candidate.noticePeriod}
-
-        </td>
-
-      </>
-
-    )}
-
-    {activeTab === "Active Pipeline" && (
-
-      <>
-
-        <td className="px-4 py-3">
-
-          {candidate.pipelineStage}
-
-        </td>
-
-        <td className="px-4 py-3">
-
-          <button
-
-            onClick={() =>
-
-              openNotes(candidate)
-
-            }
-
-            className="text-blue-600 hover:text-blue-800 hover:underline"
-
-          >
-
-            👁 View Notes
-
-          </button>
-
-        </td>
-
-      </>
-
-    )}
-
-    {activeTab === "Rejected / NI" && (
-
-      <td className="px-4 py-3">
-
-        <button
-
-          onClick={() =>
-
-            openNotes(candidate)
-
-          }
-
-          className="text-blue-600 hover:text-blue-800 hover:underline"
-
-        >
-
-          👁 View Notes
-
-        </button>
-
-      </td>
-
-    )}
-
-    <td className="px-4 py-3">
-
-      {candidate.resumeUploaded ? (
-
-        <button
-
-          onClick={() =>
-
-            openResume(candidate)
-
-          }
-
-          className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
-
-        >
-
-          📄 Resume
-
-        </button>
-
-      ) : (
-
-        <button
-
-          onClick={() =>
-
-            openResume(candidate)
-
-          }
-
-          className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded"
-
-        >
-
-          Upload Resume
-
-        </button>
-
-      )}
-
-    </td>
-
-    <td className="px-4 py-3">
-
-      <div className="flex gap-2 flex-wrap">
-
-        {activeTab ===
-
-          "Unscreened Candidates" && (
-
-          <button
-
-            onClick={() =>
-
-              setScreenCandidate(candidate)
-
-            }
-
-            className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded"
-
-          >
-
-            Screen
-
-          </button>
-
-        )}
-
-        {(activeTab ===
-
-          "Active Pipeline" ||
-
-          activeTab ===
-
-            "Rejected / NI") && (
-
-          <button
-
-            onClick={() =>
-
-              restoreCandidate(candidate)
-
-            }
-
-            className="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1 rounded"
-
-          >
-
-            ↩ Restore
-
-          </button>
-
-        )}
-
-        <button
-
-          onClick={() =>
-
-            setEditCandidate(candidate)
-
-          }
-
-          className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded"
-
-        >
-
-          Edit
-
-        </button>
-
-        <button
-
-          onClick={() =>
-
-            handleDeleteCandidate(candidate.id)
-
-          }
-
-          className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded"
-
-        >
-
-          Delete
-
-        </button>
-
-      </div>
-
-    </td>
-
-  </tr>
-
-))}
-
-</tbody>
-
-</table>
-
-</div>
+      <CandidateTable
+  candidates={filteredCandidates}
+  activeTab={activeTab}
+
+  selectedCandidates={selectedCandidates}
+  toggleCandidateSelection={toggleCandidateSelection}
+  toggleSelectAll={toggleSelectAll}
+
+  openNotes={openNotes}
+  openResume={openResume}
+
+  setScreenCandidate={setScreenCandidate}
+  restoreCandidate={restoreCandidate}
+  setEditCandidate={setEditCandidate}
+  handleDeleteCandidate={handleDeleteCandidate}
+  handleStageChange={handleStageChange}
+/>
 
       {/* ---------------- ADD CANDIDATE ---------------- */}
 
@@ -1480,14 +755,14 @@ return (
         reason_for_change: data.reason_for_change,
         remarks: data.remarks,
 
-        stage: "Shortlisted",
+        stage: "Active Pipeline",
         pipeline_stage: "",
 
         resume_file_name: screenCandidate.resumeName,
         resume_file_path: screenCandidate.resumePath,
       });
 
-      await fetchCandidates(actualRoleId);
+      await fetchCandidates(actualRoleId ?? undefined);
 
       setScreenCandidate(null);
     }}
@@ -1522,7 +797,7 @@ return (
         resume_file_path: screenCandidate.resumePath,
       });
 
-      await fetchCandidates(actualRoleId);
+      await fetchCandidates(actualRoleId ?? undefined);
 
       setScreenCandidate(null);
     }}

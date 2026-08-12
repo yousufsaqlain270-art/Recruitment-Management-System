@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { Candidate } from "../../data/candidates";
+import type { Candidate } from "../../types/candidates";
 
 type NewCandidate = Omit<Candidate, "id">;
 

@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Navigate, Routes, Route } from "react-router-dom";
 
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
@@ -6,14 +6,22 @@ import ActiveRoles from "./pages/ActiveRoles";
 import MyRoles from "./pages/MyRoles";
 import RoleDetails from "./pages/RoleDetails";
 import CandidateTracker from "./pages/CandidateTracker";
+import Settings from "./pages/Settings";
+import Users from "./pages/Users";
 
 function App() {
   return (
     <Routes>
 
-      {/* Login */}
+      {/* Root → Login */}
       <Route
         path="/"
+        element={<Navigate to="/login" replace />}
+      />
+
+      {/* Login */}
+      <Route
+        path="/login"
         element={<Login />}
       />
 
@@ -46,6 +54,22 @@ function App() {
         path="/candidate-tracker/:roleId"
         element={<CandidateTracker />}
       />
+
+      {/* Unknown URL → Login */}
+      <Route
+        path="*"
+        element={<Navigate to="/login" replace />}
+      />
+
+      <Route
+  path="/users"
+  element={<Users />}
+/>
+
+      <Route
+  path="/settings"
+  element={<Settings />}
+/>
 
     </Routes>
   );

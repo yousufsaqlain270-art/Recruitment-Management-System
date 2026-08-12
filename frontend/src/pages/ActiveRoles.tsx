@@ -1,16 +1,16 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
 import MainLayout from "../components/layout/MainLayout";
 
 import AddRoleModal from "../components/modals/AddRoleModal";
 import ViewRoleModal from "../components/modals/ViewRoleModal";
 import DeleteRoleModal from "../components/modals/DeleteRoleModal";
-import { useEffect } from "react";
-
 
 import {
   getRoles,
   createRole,
   updateRole,
+  deleteRole,
 } from "../services/roleService";
 
 import {
@@ -21,28 +21,48 @@ import {
   Trash2,
 } from "lucide-react";
 
+
 type Role = {
   id: string;
+
   title: string;
+
   client: string;
+
   recruiter: string;
+
   hiringManager: string;
+
   experience: string;
+
   budget: string;
+
   location: string;
+
   status: string;
+
   jobDescription: string;
 
   employmentType?: string;
+
   positions?: number;
+
   skills?: string;
+
   jdFileName?: string;
+
   jdFile?: string;
 };
 
+
 function ActiveRoles() {
 
-  const [roles, setRoles] = useState<Role[]>([]);
+  // =====================================================
+  // STATE
+  // =====================================================
+
+  const [roles, setRoles] =
+    useState<Role[]>([]);
 
   const [search, setSearch] =
     useState("");
@@ -59,195 +79,398 @@ function ActiveRoles() {
   const [selectedRole, setSelectedRole] =
     useState<Role | null>(null);
 
-const loadRoles = async () => {
+  const [loading, setLoading] =
+    useState(true);
 
-  try {
 
-    const data = await getRoles();
+  // =====================================================
+  // LOAD ROLES
+  // =====================================================
 
-    const formatted = data.map((role: any) => ({
+  const loadRoles = async () => {
 
-      id: role.id,
+    try {
 
-      title: role.job_title,
+      setLoading(true);
 
-      client: role.client,
+      const data = await getRoles();
 
-      recruiter: role.recruiter,
+      console.log(
+        "ROLES FROM BACKEND:",
+        data
+      );
 
-      hiringManager: "",
 
-      experience: "",
+      const formatted: Role[] =
+        data.map((role: any) => ({
 
-      budget: "",
+          // -----------------------------
+          // BASIC DETAILS
+          // -----------------------------
 
-      location: "",
+          id: String(role.id),
 
-      status: role.status,
+          title:
+            role.job_title || "",
 
-      employmentType: "",
+          client:
+            role.client || "",
 
-      positions: 1,
+          recruiter:
+            role.recruiter || "",
 
-      skills: "",
 
-      jobDescription: role.job_description || "",
+          // -----------------------------
+          // NEW ROLE DETAILS
+          // -----------------------------
 
-      jdFileName: role.jd_file_name || "",
+          hiringManager:
+            role.hiring_manager || "",
 
-      jdFile: role.jd_file_path || "",
+          experience:
+            role.experience || "",
 
-    }));
+          budget:
+            role.budget || "",
 
-    setRoles(formatted);
+          location:
+            role.location || "",
 
-  } catch (err: any) {
 
-  console.error("Save Role Error:", err);
+          // -----------------------------
+          // STATUS
+          // -----------------------------
 
-  if (err instanceof Error) {
-    alert(err.message);
-  } else {
-    alert("Unknown error");
-  }
+          status:
+            role.status || "Open",
 
-}
 
-};
+          // -----------------------------
+          // OTHER DETAILS
+          // -----------------------------
 
-useEffect(() => {
+          employmentType:
+            role.employment_type || "",
 
-  loadRoles();
+          positions:
+            role.positions || 1,
 
-}, []);
-  
+          skills:
+            role.skills || "",
 
-  // ---------------- SAVE ROLE ----------------
 
-  const handleSaveRole = async (
-  role: Omit<Role, "id">
-) => {
+          // -----------------------------
+          // JOB DESCRIPTION
+          // -----------------------------
 
-  try {
+          jobDescription:
+            role.job_description || "",
 
-    if (selectedRole) {
 
-      await updateRole(selectedRole.id as any, {
+          // -----------------------------
+          // JD FILE
+          // -----------------------------
 
-  job_title: role.title,
+          jdFileName:
+            role.jd_file_name || "",
 
-  client: role.client,
+          jdFile:
+            role.jd_file || "",
 
-  recruiter: role.recruiter,
+        }));
 
-  status: role.status,
 
-  job_description: role.jobDescription,
+      setRoles(formatted);
 
-  jd_file: role.jdFile,
+    } catch (error: any) {
 
-  jd_file_name: role.jdFileName,
+      console.error(
+        "LOAD ROLES ERROR:",
+        error
+      );
 
-});
+      alert(
+        error?.message ||
+        "Unable to load roles."
+      );
 
-    } else {
+    } finally {
 
-      await createRole({
+      setLoading(false);
 
-  job_title: role.title,
-
-  client: role.client,
-
-  recruiter: role.recruiter,
-
-  status: role.status,
-
-  job_description: role.jobDescription,
-
-  jd_file: role.jdFile,
-
-  jd_file_name: role.jdFileName,
-
-  user_id: 1
-
-});
     }
 
-    await loadRoles();
+  };
 
-    setSelectedRole(null);
 
-    setShowAddModal(false);
+  // =====================================================
+  // LOAD ON PAGE OPEN
+  // =====================================================
 
-  } catch (err: any) {
+  useEffect(() => {
 
-  console.error("SAVE ERROR", err);
+    loadRoles();
 
-  if (err instanceof Error) {
-    alert(err.message);
-  } else {
-    alert("Unknown error");
-  }
+  }, []);
 
-}
-};
 
-    // ---------------- DELETE ROLE ----------------
+  // =====================================================
+  // SAVE / UPDATE ROLE
+  // =====================================================
+
+  const handleSaveRole = async (
+    role: Omit<Role, "id">
+  ) => {
+
+    try {
+
+      // =================================================
+      // CURRENT USER
+      // =================================================
+
+      const currentUser =
+        JSON.parse(
+          localStorage.getItem(
+            "user"
+          ) || "null"
+        );
+
+
+      const userId =
+        currentUser?.id || 1;
+
+
+      // =================================================
+      // PAYLOAD
+      // =================================================
+
+      const payload = {
+
+        job_title:
+          role.title,
+
+        client:
+          role.client,
+
+        recruiter:
+          role.recruiter,
+
+        hiring_manager:
+          role.hiringManager,
+
+        experience:
+          role.experience,
+
+        budget:
+          role.budget,
+
+        location:
+          role.location,
+
+        status:
+          role.status,
+
+        job_description:
+          role.jobDescription,
+
+        jd_file:
+          role.jdFile || "",
+
+        jd_file_name:
+          role.jdFileName || "",
+
+        employment_type:
+          role.employmentType || "",
+
+        positions:
+          role.positions || 1,
+
+        skills:
+          role.skills || "",
+
+        user_id:
+          userId,
+
+      };
+
+
+      console.log(
+        "ROLE PAYLOAD:",
+        payload
+      );
+
+
+      // =================================================
+      // UPDATE EXISTING ROLE
+      // =================================================
+
+      if (selectedRole) {
+
+        await updateRole(
+          Number(selectedRole.id),
+          payload
+        );
+
+        alert(
+          "Role updated successfully."
+        );
+
+      }
+
+      // =================================================
+      // CREATE NEW ROLE
+      // =================================================
+
+      else {
+
+        await createRole(
+          payload
+        );
+
+        alert(
+          "Role created successfully."
+        );
+
+      }
+
+
+      // =================================================
+      // REFRESH
+      // =================================================
+
+      await loadRoles();
+
+      setSelectedRole(null);
+
+      setShowAddModal(false);
+
+    } catch (error: any) {
+
+      console.error(
+        "SAVE ROLE ERROR:",
+        error
+      );
+
+      alert(
+        error?.message ||
+        "Unable to save role."
+      );
+
+    }
+
+  };
+
+
+  // =====================================================
+  // DELETE ROLE
+  // =====================================================
 
   const handleDeleteRole = async () => {
 
-  if (!selectedRole) return;
+    if (!selectedRole) {
 
-  try {
+      return;
 
-    await fetch(
-      `http://127.0.0.1:5000/api/roles/${selectedRole.id}`,
-      {
-        method: "DELETE",
+    }
+
+
+    try {
+
+      console.log(
+        "Deleting role:",
+        selectedRole.id
+      );
+
+
+      await deleteRole(
+        Number(selectedRole.id)
+      );
+
+
+      alert(
+        "Role deleted successfully."
+      );
+
+
+      // Refresh roles
+
+      await loadRoles();
+
+
+      // Close modal
+
+      setShowDeleteModal(false);
+
+      setSelectedRole(null);
+
+    } catch (error: any) {
+
+      console.error(
+        "DELETE ROLE ERROR:",
+        error
+      );
+
+      alert(
+        error?.message ||
+        "Unable to delete role."
+      );
+
+    }
+
+  };
+
+
+  // =====================================================
+  // SEARCH
+  // =====================================================
+
+  const filteredRoles =
+    roles.filter(
+      (role) => {
+
+        const searchValue =
+          search.toLowerCase();
+
+
+        return (
+
+          String(role.id)
+            .toLowerCase()
+            .includes(searchValue)
+
+          ||
+
+          role.title
+            .toLowerCase()
+            .includes(searchValue)
+
+          ||
+
+          role.client
+            .toLowerCase()
+            .includes(searchValue)
+
+          ||
+
+          role.recruiter
+            .toLowerCase()
+            .includes(searchValue)
+
+          ||
+
+          role.status
+            .toLowerCase()
+            .includes(searchValue)
+
+        );
+
       }
     );
 
-    await loadRoles();
 
-    setShowDeleteModal(false);
-
-    setSelectedRole(null);
-
-  } catch (error) {
-
-    console.error(error);
-
-    alert("Unable to delete role.");
-
-  }
-
-};
-
-  // ---------------- SEARCH ----------------
-
-  const filteredRoles = roles.filter((role) =>
-
-  String(role.id)
-    .toLowerCase()
-    .includes(search.toLowerCase()) ||
-
-  role.title
-    .toLowerCase()
-    .includes(search.toLowerCase()) ||
-
-  role.client
-    .toLowerCase()
-    .includes(search.toLowerCase()) ||
-
-  role.recruiter
-    .toLowerCase()
-    .includes(search.toLowerCase()) ||
-
-  role.status
-    .toLowerCase()
-    .includes(search.toLowerCase())
-
-);
+  // =====================================================
+  // RENDER
+  // =====================================================
 
   return (
 
@@ -255,21 +478,32 @@ useEffect(() => {
 
       <div className="p-6">
 
-        {/* Header */}
 
-        <div className="flex justify-between items-center mb-6">
+        {/* ================================================= */}
+        {/* HEADER */}
+        {/* ================================================= */}
+
+        <div
+          className="flex justify-between items-center mb-6"
+        >
 
           <div>
 
             <h1 className="text-3xl font-bold">
+
               Active Roles
+
             </h1>
 
+
             <p className="text-gray-500 mt-1">
+
               Manage all hiring requirements
+
             </p>
 
           </div>
+
 
           <button
 
@@ -293,17 +527,20 @@ useEffect(() => {
 
         </div>
 
-        {/* Search */}
 
-        <div className="relative w-96 mb-6">
+        {/* ================================================= */}
+        {/* SEARCH */}
+        {/* ================================================= */}
+
+        <div
+          className="relative w-96 mb-6"
+        >
 
           <Search
-
             size={18}
-
             className="absolute left-3 top-3 text-gray-400"
-
           />
+
 
           <input
 
@@ -312,7 +549,9 @@ useEffect(() => {
             value={search}
 
             onChange={(e) =>
-              setSearch(e.target.value)
+              setSearch(
+                e.target.value
+              )
             }
 
             placeholder="Search by Role ID, Job Title, Client..."
@@ -323,257 +562,435 @@ useEffect(() => {
 
         </div>
 
-        {/* Table */}
 
-        <div className="bg-white rounded-xl shadow overflow-x-auto">
+        {/* ================================================= */}
+        {/* TABLE */}
+        {/* ================================================= */}
 
-          <table className="min-w-full">
-
-            <thead className="bg-slate-100">
-
-              <tr>
-
-                <th className="text-left px-6 py-4">
-                  Role ID
-                </th>
-
-                <th className="text-left px-6 py-4">
-                  Job Title
-                </th>
-
-                <th className="text-left px-6 py-4">
-                  Client
-                </th>
-
-                <th className="text-left px-6 py-4">
-                  Recruiter
-                </th>
-
-                <th className="text-left px-6 py-4">
-                  Status
-                </th>
-
-                <th className="text-center px-6 py-4">
-                  Actions
-                </th>
-
-              </tr>
-
-            </thead>
-
-            <tbody>
-            {filteredRoles.map((role) => (
-
-  <tr
-    key={role.id}
-    className="border-b hover:bg-slate-50 transition"
-  >
-
-    <td className="px-6 py-4">
-      {role.id}
-    </td>
-
-    <td className="px-6 py-4 font-medium">
-      {role.title}
-    </td>
-
-    <td className="px-6 py-4">
-      {role.client}
-    </td>
-
-    <td className="px-6 py-4">
-      {role.recruiter}
-    </td>
-
-    <td className="px-6 py-4">
-
-      <span
-        className={`px-3 py-1 rounded-full text-xs font-semibold
-        ${
-          role.status === "Open"
-            ? "bg-green-100 text-green-700"
-            : role.status === "Hold"
-            ? "bg-yellow-100 text-yellow-700"
-            : "bg-red-100 text-red-700"
-        }`}
-      >
-
-        {role.status}
-
-      </span>
-
-    </td>
-
-    <td className="px-6 py-4">
-
-      <div className="flex justify-center gap-2">
-
-        {/* VIEW */}
-
-        <button
-
-          onClick={() => {
-
-            setSelectedRole(role);
-
-            setShowViewModal(true);
-
-          }}
-
-          className="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg"
-
-          title="View"
-
+        <div
+          className="bg-white rounded-xl shadow overflow-x-auto"
         >
 
-          <Eye size={17} />
+          {loading ? (
 
-        </button>
+            <div className="text-center py-12 text-gray-500">
 
-        {/* EDIT */}
+              Loading roles...
 
-        <button
+            </div>
 
-          onClick={() => {
+          ) : (
 
-            setSelectedRole(role);
+            <table
+              className="min-w-full"
+            >
 
-            setShowAddModal(true);
+              <thead
+                className="bg-slate-100"
+              >
 
-          }}
+                <tr>
 
-          className="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-lg"
+                  <th
+                    className="text-left px-6 py-4"
+                  >
+                    Role ID
+                  </th>
 
-          title="Edit"
 
-        >
+                  <th
+                    className="text-left px-6 py-4"
+                  >
+                    Job Title
+                  </th>
 
-          <Pencil size={17} />
 
-        </button>
+                  <th
+                    className="text-left px-6 py-4"
+                  >
+                    Client
+                  </th>
 
-        {/* DELETE */}
 
-        <button
+                  <th
+                    className="text-left px-6 py-4"
+                  >
+                    Recruiter
+                  </th>
 
-          onClick={() => {
 
-            setSelectedRole(role);
+                  <th
+                    className="text-left px-6 py-4"
+                  >
+                    Status
+                  </th>
 
-            setShowDeleteModal(true);
 
-          }}
+                  <th
+                    className="text-center px-6 py-4"
+                  >
+                    Actions
+                  </th>
 
-          className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"
+                </tr>
 
-          title="Delete"
+              </thead>
 
-        >
 
-          <Trash2 size={17} />
+              <tbody>
 
-        </button>
+                {filteredRoles.length === 0 ? (
 
-      </div>
+                  <tr>
 
-    </td>
+                    <td
+                      colSpan={6}
+                      className="text-center py-12 text-gray-500"
+                    >
 
-  </tr>
+                      No roles found.
 
-))}
+                    </td>
 
-</tbody>
+                  </tr>
 
-</table>
+                ) : (
 
-</div>
-      {/* ---------------- ADD ROLE MODAL ---------------- */}
+                  filteredRoles.map(
+                    (role) => (
 
-      {showAddModal && (
+                      <tr
 
-        <AddRoleModal
+                        key={role.id}
 
-          initialData={
+                        className="border-b hover:bg-slate-50 transition"
 
-            selectedRole
-              ? {
-                  title: selectedRole.title,
-                  client: selectedRole.client,
-                  recruiter: selectedRole.recruiter,
-                  hiringManager:
-                    selectedRole.hiringManager,
-                  experience:
-                    selectedRole.experience,
-                  budget:
-                    selectedRole.budget,
-                  location:
-                    selectedRole.location,
-                  status:
-                    selectedRole.status,
-                  jobDescription:
-                    selectedRole.jobDescription,
-                }
-              : undefined
+                      >
 
-          }
+                        {/* ROLE ID */}
 
-          isEdit={selectedRole !== null}
+                        <td
+                          className="px-6 py-4"
+                        >
 
-          onClose={() => {
+                          {role.id}
 
-            setShowAddModal(false);
+                        </td>
 
-            setSelectedRole(null);
 
-          }}
+                        {/* TITLE */}
 
-          onSave={handleSaveRole}
+                        <td
+                          className="px-6 py-4 font-medium"
+                        >
 
-        />
+                          {role.title}
 
-      )}
+                        </td>
 
-      {/* ---------------- VIEW ROLE ---------------- */}
 
-      {showViewModal && selectedRole && (
+                        {/* CLIENT */}
 
-        <ViewRoleModal
+                        <td
+                          className="px-6 py-4"
+                        >
 
-          role={selectedRole}
+                          {role.client}
 
-          onClose={() => {
+                        </td>
 
-            setShowViewModal(false);
 
-            setSelectedRole(null);
+                        {/* RECRUITER */}
 
-          }}
+                        <td
+                          className="px-6 py-4"
+                        >
 
-        />
+                          {role.recruiter}
 
-      )}
+                        </td>
 
-      {/* ---------------- DELETE ROLE ---------------- */}
 
-      {showDeleteModal && (
+                        {/* STATUS */}
 
-        <DeleteRoleModal
+                        <td
+                          className="px-6 py-4"
+                        >
 
-          role={selectedRole}
+                          <span
+                            className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                              role.status ===
+                              "Open"
 
-          onClose={() => {
+                                ? "bg-green-100 text-green-700"
 
-            setShowDeleteModal(false);
+                                : role.status ===
+                                  "Hold"
 
-            setSelectedRole(null);
+                                ? "bg-yellow-100 text-yellow-700"
 
-          }}
+                                : "bg-red-100 text-red-700"
+                            }`}
+                          >
 
-          onDelete={handleDeleteRole}
+                            {role.status}
 
-        />
+                          </span>
 
-      )}
+                        </td>
+
+
+                        {/* ACTIONS */}
+
+                        <td
+                          className="px-6 py-4"
+                        >
+
+                          <div
+                            className="flex justify-center gap-2"
+                          >
+
+
+                            {/* VIEW */}
+
+                            <button
+
+                              onClick={() => {
+
+                                setSelectedRole(
+                                  role
+                                );
+
+                                setShowViewModal(
+                                  true
+                                );
+
+                              }}
+
+                              className="bg-sky-600 hover:bg-sky-700 text-white p-2 rounded-lg"
+
+                              title="View"
+
+                            >
+
+                              <Eye size={17} />
+
+                            </button>
+
+
+                            {/* EDIT */}
+
+                            <button
+
+                              onClick={() => {
+
+                                setSelectedRole(
+                                  role
+                                );
+
+                                setShowAddModal(
+                                  true
+                                );
+
+                              }}
+
+                              className="bg-yellow-500 hover:bg-yellow-600 text-white p-2 rounded-lg"
+
+                              title="Edit"
+
+                            >
+
+                              <Pencil size={17} />
+
+                            </button>
+
+
+                            {/* DELETE */}
+
+                            <button
+
+                              onClick={() => {
+
+                                setSelectedRole(
+                                  role
+                                );
+
+                                setShowDeleteModal(
+                                  true
+                                );
+
+                              }}
+
+                              className="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg"
+
+                              title="Delete"
+
+                            >
+
+                              <Trash2 size={17} />
+
+                            </button>
+
+
+                          </div>
+
+                        </td>
+
+                      </tr>
+
+                    )
+
+                  )
+
+                )}
+
+              </tbody>
+
+            </table>
+
+          )}
+
+        </div>
+
+
+        {/* ================================================= */}
+        {/* ADD / EDIT ROLE MODAL */}
+        {/* ================================================= */}
+
+        {showAddModal && (
+
+          <AddRoleModal
+
+            initialData={
+
+              selectedRole
+
+                ? {
+
+                    title:
+                      selectedRole.title,
+
+                    client:
+                      selectedRole.client,
+
+                    recruiter:
+                      selectedRole.recruiter,
+
+                    hiringManager:
+                      selectedRole.hiringManager,
+
+                    experience:
+                      selectedRole.experience,
+
+                    budget:
+                      selectedRole.budget,
+
+                    location:
+                      selectedRole.location,
+
+                    status:
+                      selectedRole.status,
+
+                    jobDescription:
+                      selectedRole.jobDescription,
+
+                    jdFile:
+                      selectedRole.jdFile,
+
+                    jdFileName:
+                      selectedRole.jdFileName,
+
+                  }
+
+                : undefined
+
+            }
+
+
+            isEdit={
+              selectedRole !== null
+            }
+
+
+            onClose={() => {
+
+              setShowAddModal(false);
+
+              setSelectedRole(null);
+
+            }}
+
+
+            onSave={
+              handleSaveRole
+            }
+
+          />
+
+        )}
+
+
+        {/* ================================================= */}
+        {/* VIEW ROLE MODAL */}
+        {/* ================================================= */}
+
+        {showViewModal &&
+          selectedRole && (
+
+            <ViewRoleModal
+
+              role={
+                selectedRole
+              }
+
+              onClose={() => {
+
+                setShowViewModal(
+                  false
+                );
+
+                setSelectedRole(
+                  null
+                );
+
+              }}
+
+            />
+
+          )}
+
+
+        {/* ================================================= */}
+        {/* DELETE ROLE MODAL */}
+        {/* ================================================= */}
+
+        {showDeleteModal && (
+
+          <DeleteRoleModal
+
+            role={
+              selectedRole
+            }
+
+            onClose={() => {
+
+              setShowDeleteModal(
+                false
+              );
+
+              setSelectedRole(
+                null
+              );
+
+            }}
+
+            onDelete={
+              handleDeleteRole
+            }
+
+          />
+
+        )}
 
       </div>
 
@@ -583,6 +1000,5 @@ useEffect(() => {
 
 }
 
-export default ActiveRoles;
-            
 
+export default ActiveRoles;

@@ -7,6 +7,10 @@ class Role(db.Model):
 
     __tablename__ = "roles"
 
+    # =====================================================
+    # BASIC ROLE INFORMATION
+    # =====================================================
+
     id = db.Column(
         db.Integer,
         primary_key=True
@@ -38,17 +42,43 @@ class Role(db.Model):
         default="Open"
     )
 
-    # -----------------------------
-    # Job Description (Typed)
-    # -----------------------------
+    # =====================================================
+    # ADDITIONAL ROLE DETAILS
+    # =====================================================
+
+    hiring_manager = db.Column(
+        db.String(150),
+        nullable=True
+    )
+
+    experience = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    budget = db.Column(
+        db.String(100),
+        nullable=True
+    )
+
+    location = db.Column(
+        db.String(200),
+        nullable=True
+    )
+
+    # =====================================================
+    # JOB DESCRIPTION
+    # =====================================================
+
     job_description = db.Column(
         db.Text,
         nullable=True
     )
 
-    # -----------------------------
-    # Uploaded JD File
-    # -----------------------------
+    # =====================================================
+    # UPLOADED JD FILE
+    # =====================================================
+
     jd_file_name = db.Column(
         db.String(255),
         nullable=True
@@ -59,10 +89,18 @@ class Role(db.Model):
         nullable=True
     )
 
+    # =====================================================
+    # DATE
+    # =====================================================
+
     created_date = db.Column(
         db.DateTime,
         default=datetime.utcnow
     )
+
+    # =====================================================
+    # OWNER
+    # =====================================================
 
     user_id = db.Column(
         db.Integer,
@@ -70,11 +108,23 @@ class Role(db.Model):
         nullable=False
     )
 
+    # =====================================================
+    # CANDIDATES
+    # =====================================================
+
     candidates = db.relationship(
         "Candidate",
         backref="role",
         lazy=True
     )
 
+    # =====================================================
+    # REPRESENTATION
+    # =====================================================
+
     def __repr__(self):
-        return f"<Role {self.role_code} - {self.job_title}>"
+
+        return (
+            f"<Role {self.role_code} - "
+            f"{self.job_title}>"
+        )

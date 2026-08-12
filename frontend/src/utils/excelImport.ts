@@ -1,5 +1,5 @@
 import * as XLSX from "xlsx";
-import type { Candidate } from "../data/candidates";
+import type { Candidate } from "../types/candidates";
 
 export async function readExcelFile(
   file: File

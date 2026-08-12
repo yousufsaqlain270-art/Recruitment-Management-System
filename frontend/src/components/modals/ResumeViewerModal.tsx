@@ -1,5 +1,5 @@
 import { Download, Upload, X, FileText } from "lucide-react";
-import type { Candidate } from "../../data/candidates";
+import type { Candidate } from "../../types/candidates";
 
 type Props = {
   open: boolean;

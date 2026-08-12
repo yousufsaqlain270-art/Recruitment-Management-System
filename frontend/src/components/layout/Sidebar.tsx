@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const menuItems = [
   { name: "Dashboard", path: "/dashboard" },
@@ -9,8 +9,17 @@ const menuItems = [
 ];
 
 function Sidebar() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("isLoggedIn");
+    localStorage.removeItem("username");
+
+    navigate("/login", { replace: true });
+  };
+
   return (
-    <aside className="w-64 bg-slate-800 text-white min-h-screen p-6">
+    <aside className="w-64 bg-slate-900 text-white min-h-screen p-6 flex flex-col">
 
       <h1 className="text-2xl font-bold mb-1 text-blue-400">
         RMS
@@ -34,12 +43,22 @@ function Sidebar() {
 
       </nav>
 
+      {/* Bottom Section */}
       <div className="mt-auto pt-10">
+
         <hr className="border-slate-700 mb-4" />
 
-        <p className="text-xs text-slate-400">
+        <button
+          onClick={handleLogout}
+          className="w-full text-left rounded-lg px-4 py-3 text-red-400 hover:bg-slate-800 hover:text-red-300 transition"
+        >
+          🚪 Logout
+        </button>
+
+        <p className="text-xs text-slate-400 mt-5">
           Version 1.0
         </p>
+
       </div>
 
     </aside>

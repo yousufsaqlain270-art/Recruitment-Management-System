@@ -1,31 +1,91 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { loginUser } from "../services/authService";
 
 function Login() {
 
   const navigate = useNavigate();
 
   const [username, setUsername] = useState("");
-
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  const handleLogin = async (
+    e: React.FormEvent
+  ) => {
 
     e.preventDefault();
 
-    if (username.trim() && password.trim()) {
+    setError("");
 
-      localStorage.setItem("isLoggedIn", "true");
-      localStorage.setItem("username", username);
+    if (
+      !username.trim() ||
+      !password.trim()
+    ) {
 
-      navigate("/dashboard");
+      setError(
+        "Please enter Username and Password."
+      );
 
-    } else {
-
-      alert("Please enter Username and Password.");
-
+      return;
     }
 
+    try {
+
+      setLoading(true);
+
+      const data = await loginUser(
+        username.trim(),
+        password
+      );
+
+      // -----------------------------------------
+      // STORE USER INFORMATION
+      // -----------------------------------------
+
+      localStorage.setItem(
+        "isLoggedIn",
+        "true"
+      );
+
+      localStorage.setItem(
+        "user",
+        JSON.stringify(data.user)
+      );
+
+      localStorage.setItem(
+        "username",
+        data.user.username
+      );
+
+      // -----------------------------------------
+      // REDIRECT
+      // -----------------------------------------
+
+      navigate(
+        "/dashboard",
+        { replace: true }
+      );
+
+    } catch (err: any) {
+
+      console.error(
+        "Login error:",
+        err
+      );
+
+      setError(
+        err.message ||
+        "Invalid username or password."
+      );
+
+    } finally {
+
+      setLoading(false);
+
+    }
   };
 
   return (
@@ -55,6 +115,8 @@ function Login() {
           className="p-8"
         >
 
+          {/* Username */}
+
           <div className="mb-5">
 
             <label className="block font-medium mb-2">
@@ -65,13 +127,19 @@ function Login() {
               type="text"
               placeholder="Enter Username"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+              onChange={(e) =>
+                setUsername(e.target.value)
+              }
+              disabled={loading}
+              autoComplete="username"
+              className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-gray-100"
             />
 
           </div>
 
-          <div className="mb-6">
+          {/* Password */}
+
+          <div className="mb-4">
 
             <label className="block font-medium mb-2">
               Password
@@ -81,24 +149,47 @@ function Login() {
               type="password"
               placeholder="Enter Password"
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none"
+              onChange={(e) =>
+                setPassword(e.target.value)
+              }
+              disabled={loading}
+              autoComplete="current-password"
+              className="w-full border rounded-lg px-4 py-3 focus:ring-2 focus:ring-blue-500 outline-none disabled:bg-gray-100"
             />
 
           </div>
 
+          {/* Error */}
+
+          {error && (
+
+            <div className="mb-5 bg-red-50 border border-red-200 text-red-600 rounded-lg px-4 py-3 text-sm">
+
+              {error}
+
+            </div>
+
+          )}
+
+          {/* Login Button */}
+
           <button
             type="submit"
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition"
+            disabled={loading}
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-semibold py-3 rounded-lg transition"
           >
-            Login
+
+            {loading
+              ? "Logging in..."
+              : "Login"}
+
           </button>
 
           {/* Footer */}
 
           <div className="mt-8 border-t pt-4 text-center">
 
-                <p className="text-sm text-gray-600">
+            <p className="text-sm text-gray-600">
               Designed & Developed by
             </p>
 
@@ -119,7 +210,6 @@ function Login() {
     </div>
 
   );
-
 }
 
 export default Login;
